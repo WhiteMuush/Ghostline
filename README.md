@@ -21,11 +21,9 @@ sudo ./install.sh   # Debian / Ubuntu / Kali: pulls every supported tool
 ./ghostline.sh
 ```
 
-On a Debian/Kali host Ghostline runs natively. On Fedora, Arch or an atomic
-distro (Bazzite, Silverblue) it offers a per-toolkit Debian box (podman/docker) and
-reuses it across toolkits. Inside that box nmap falls back to an unprivileged
-connect scan automatically, so a scan never dies on a missing raw socket. See
-[docs/DISTRO_COMPAT.md](docs/DISTRO_COMPAT.md).
+On a Debian/Kali host Ghostline runs natively. Without a raw socket
+(unprivileged user), nmap falls back to a connect scan automatically. On another
+distro, run it through [RedZone](#redzone).
 
 <img width="1533" height="813" alt="Ghostline menu" src="https://github.com/user-attachments/assets/18893b4d-298e-4551-88fc-75314cfc9d21" />
 
@@ -59,7 +57,6 @@ lib/
 ├── core.sh           TTY-aware colors, palette, globals
 ├── ui.sh             ASCII art and menu rendering
 ├── installer.sh      logging, prompting, install primitives
-├── compat.sh         native-or-box runtime (shared module)
 └── modules/          config, passive, active, special
 docs/                 ARCHITECTURE, ADDING_A_TOOL, CONTRIBUTING, SECURITY
 ```
@@ -78,3 +75,19 @@ tool in under a page. Bug reports and tool requests use the
 
 [MIT](LICENSE). Use only against systems you own or have explicit written
 permission to test.
+
+## RedZone
+
+[RedZone](https://github.com/WhiteMuush/RedZone) runs the WhiteMuush toolkits in a fresh, hardened Debian box, on any Linux distro. It is optional and installed separately: Ghostline never installs it and never asks for it.
+
+- **Without RedZone**, `./ghostline.sh` runs directly on your machine, as described above.
+- **With RedZone**, Ghostline runs isolated in a disposable container: non-root user, read-only system, no extra rights unless [`box.conf`](box.conf) declares them. Outputs stay on your machine in `~/.local/share/redzone/ghostline/`.
+
+[`box.conf`](box.conf) declares what the box needs (packages, tools, rights). Once [RedZone is installed](https://github.com/WhiteMuush/RedZone#quick-start-local-build):
+
+```bash
+cd /path/to/Ghostline && redzone run .   # the first run registers the toolkit
+redzone ghostline                          # afterwards, from any folder
+```
+
+The box ships nmap, dnsrecon, dnsenum, ldapsearch, rpcclient, smbclient and the Debian impacket commands (`impacket-secretsdump`, `impacket-samrdump`, ...). Not in the box yet, they come with Kali repository support: enum4linux-ng, NetExec / CrackMapExec, bloodhound-python, adidnsdump, ridenum, and `GetNPUsers` (Debian ships it only as an example script). The box uses a private network and no added rights: AD enumeration only needs TCP and UDP. Results go to `~/.local/share/redzone/ghostline/`.
