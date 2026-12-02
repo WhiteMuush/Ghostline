@@ -56,8 +56,6 @@ jobs:
           # shellcheck disable=SC1091
           source ./lib/installer.sh
           # shellcheck disable=SC1091
-          source ./lib/compat.sh
-          # shellcheck disable=SC1091
           source ./lib/ui.sh
           # shellcheck disable=SC1091
           source ./lib/modules/config.sh
@@ -69,7 +67,6 @@ jobs:
           source ./lib/modules/special.sh
 
           expected=(
-            detect_distro_family host_is_supported container_runtime compat_gate
             log_step log_info log_warn log_error log_success
             prompt_value prompt_password prompt_yesno press_enter_to_continue
             ensure_command resolve_command domain_to_basedn
