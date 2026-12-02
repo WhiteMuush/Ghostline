@@ -78,7 +78,7 @@ permission to test.
 
 ## RedZone
 
-[RedZone](https://github.com/WhiteMuush/RedZone) runs the WhiteMuush toolkits in a fresh, hardened Debian box, on any Linux distro. It is optional and installed separately: Ghostline never installs it and never asks for it.
+[RedZone](https://github.com/WhiteMuush/RedZone) runs any toolkit or script in a fresh, hardened Debian box, on any Linux distro. It is optional and installed separately: Ghostline never installs it and never asks for it.
 
 - **Without RedZone**, `./ghostline.sh` runs directly on your machine, as described above.
 - **With RedZone**, Ghostline runs isolated in a disposable container: non-root user, read-only system, no extra rights unless [`box.conf`](box.conf) declares them. Outputs stay on your machine in `~/.local/share/redzone/ghostline/`.
