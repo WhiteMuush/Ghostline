@@ -47,41 +47,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify expected functions are exported
+      - name: Verify expected functions load and the entry point answers --help
         shell: bash
         run: |
           set -uo pipefail
           # shellcheck disable=SC1091
-          source ./lib/core.sh
+          source ./lib/base.sh
           # shellcheck disable=SC1091
-          source ./lib/installer.sh
+          source ./lib/cmd/common.sh
           # shellcheck disable=SC1091
-          source ./lib/ui.sh
+          source ./lib/cmd/passive.sh
           # shellcheck disable=SC1091
-          source ./lib/modules/config.sh
+          source ./lib/cmd/active.sh
           # shellcheck disable=SC1091
-          source ./lib/modules/passive.sh
+          source ./lib/cmd/special.sh
           # shellcheck disable=SC1091
-          source ./lib/modules/active.sh
-          # shellcheck disable=SC1091
-          source ./lib/modules/special.sh
+          source ./lib/menu.sh
 
           expected=(
-            log_step log_info log_warn log_error log_success
-            prompt_value prompt_password prompt_yesno press_enter_to_continue
-            ensure_command resolve_command domain_to_basedn
-            clone_or_pull pip_install pipx_install apt_install
-            generate_main_menu generate_config_menu generate_passive_menu
-            generate_active_menu generate_special_menu
-            display_banner_with_menu display_title_middle_screen prompt_menu_choice
-            require_target require_domain require_credentials ensure_output_dir
-            handle_config_menu handle_passive_menu handle_active_menu handle_special_menu
-            passive_run_nmap passive_run_enum4linux passive_run_rpc
-            passive_run_ldap passive_run_dns
-            active_run_bloodhound active_run_cme active_run_adidns
-            active_run_getnpusers active_run_ridenum
-            special_run_workflow special_run_smb_vulns special_run_secretsdump
-            special_view_results
+            log_step log_info log_warn log_error log_success die
+            ask ask_secret need domain_to_basedn
+            valid_target valid_domain valid_user valid_out
+            parse_opts require_target require_domain require_user require_password
+            out_dir has_raw_socket safe_nmap
+            cmd_passive cmd_active cmd_special
+            passive_nmap passive_enum4linux passive_rpc passive_ldap passive_dns
+            active_bloodhound active_cme active_adidns active_getnpusers active_ridenum
+            special_workflow special_smbvulns special_secretsdump special_results
+            display_banner_with_menu menu_dispatch menu_loop
           )
 
           missing=0
@@ -96,7 +89,8 @@ jobs:
               echo "Smoke test FAILED: $missing function(s) missing"
               exit 1
           fi
-          echo "Smoke test PASSED — ${#expected[@]} functions present"
+          ./ghostline.sh --help | grep -q 'interactive menu' || { echo 'entry point --help broken'; exit 1; }
+          echo "Smoke test PASSED: ${#expected[@]} functions present, --help works"
 
   bats:
     name: Bats unit tests
