@@ -7,19 +7,30 @@
   <a href="https://github.com/koalaman/shellcheck"><img alt="Shellcheck" src="https://img.shields.io/badge/lint-shellcheck-blue.svg"></a>
 </p>
 
-**Ghostline** drives a full Active Directory enumeration from one bash menu.
-Set a target once, then run passive recon with no credentials or authenticated
-enumeration when you have them, and every tool writes to the same timestamped
-folder.
+**Ghostline** drives a full Active Directory enumeration from one bash menu, or
+from the command line. Set a target once, then run passive recon with no
+credentials or authenticated enumeration when you have them, and every tool
+writes to the same timestamped folder.
 
 ## Quick start
 
 ```bash
 git clone https://github.com/WhiteMuush/Ghostline.git
 cd Ghostline && chmod +x ghostline.sh
-sudo ./install.sh   # Debian / Ubuntu / Kali: pulls every supported tool
-./ghostline.sh
+sudo ./install.sh   # Debian / Ubuntu / Kali: installs the tools from box.conf
+./ghostline.sh      # open the menu
 ```
+
+Every menu entry is also a command:
+
+```bash
+./ghostline.sh passive nmap --target 10.0.0.5 --out run1
+./ghostline.sh active bloodhound --target dc01 --domain corp.local --user alice
+```
+
+Options: `--target`, `--domain`, `--user`, `--out`. The password comes from
+`GHOSTLINE_PASSWORD` or is asked without echo. Run `./ghostline.sh --help` for
+the full list.
 
 On a Debian/Kali host Ghostline runs natively. Without a raw socket
 (unprivileged user), nmap falls back to a connect scan automatically. On another
@@ -35,7 +46,7 @@ menu; they show in every header and drive the tools below.
 | Phase | Tools |
 |---|---|
 | **Passive** (no creds) | Nmap, enum4linux-ng, rpcclient, ldapsearch, dnsrecon |
-| **Active** (creds) | BloodHound (bloodhound-python), CrackMapExec / NetExec, adidnsdump, Impacket (GetNPUsers), ridenum |
+| **Active** (creds) | BloodHound (bloodhound-python), NetExec (nxc), adidnsdump, Impacket (GetNPUsers), RID brute force (nxc) |
 | **Special** | Automated full workflow, SMB vuln scan, domain secrets dump (secretsdump), results viewer |
 
 Empty output from an anonymous module usually means the DC is hardened, a valid
@@ -51,13 +62,13 @@ BloodHound `.json` files ready to upload.
 ## Project layout
 
 ```
-ghostline.sh          entry point (~50 lines)
-install.sh            installs every supported tool
+ghostline.sh          entry point: argv dispatch, else the menu
+install.sh            installs the tools listed in box.conf
+box.conf              the single list of tools (packages + pipx)
 lib/
-├── core.sh           TTY-aware colors, palette, globals
-├── ui.sh             ASCII art and menu rendering
-├── installer.sh      logging, prompting, install primitives
-└── modules/          config, passive, active, special
+├── base.sh           colors, logging, prompts, tool checks, input validation
+├── menu.sh           ASCII art, banners, the interactive menu
+└── cmd/              one file per group: common, passive, active, special
 docs/                 ARCHITECTURE, ADDING_A_TOOL, CONTRIBUTING, SECURITY
 ```
 
@@ -90,4 +101,4 @@ cd /path/to/Ghostline && redzone run .   # the first run registers the toolkit
 redzone ghostline                          # afterwards, from any folder
 ```
 
-The box ships nmap, dnsrecon, dnsenum, ldapsearch, rpcclient, smbclient and the Debian impacket commands (`impacket-secretsdump`, `impacket-samrdump`, ...). Not in the box yet, they come with Kali repository support: enum4linux-ng, NetExec / CrackMapExec, bloodhound-python, adidnsdump, ridenum, and `GetNPUsers` (Debian ships it only as an example script). The box uses a private network and no added rights: AD enumeration only needs TCP and UDP. Results go to `~/.local/share/redzone/ghostline/`.
+The box installs exactly what [`box.conf`](box.conf) lists: Debian packages (nmap, dnsrecon, ldapsearch, rpcclient, smbclient) and pinned, pipx-isolated Python tools (Impacket, bloodhound-python, adidnsdump, NetExec, enum4linux-ng). No Kali repository: each Python tool lives in its own virtual environment at a pinned version. The box uses a private network and no added rights: AD enumeration only needs TCP and UDP. Results go to `~/.local/share/redzone/ghostline/`.
