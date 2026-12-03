@@ -9,14 +9,14 @@ GHOSTLINE_BASE_LOADED=1
 
 if [[ -t 1 ]] && command -v tput >/dev/null 2>&1 \
         && [[ -n "${TERM:-}" && "${TERM}" != dumb ]]; then
-    RESET="$(tput sgr0)"; BOLD="$(tput bold)"
+    RESET="$(tput sgr0)"; BOLD="$(tput bold)"; DIM="$(tput dim)"
     RED="$(tput setaf 1)"; GREEN="$(tput setaf 2)"; YELLOW="$(tput setaf 3)"
     BLUE="$(tput setaf 4)"; CYAN="$(tput setaf 6)"; MAGENTA="$(tput setaf 13)"
 else
-    RESET=""; BOLD=""; RED=""; GREEN=""; YELLOW=""; BLUE=""; CYAN=""; MAGENTA=""
+    RESET=""; BOLD=""; DIM=""; RED=""; GREEN=""; YELLOW=""; BLUE=""; CYAN=""; MAGENTA=""
 fi
-# shellcheck disable=SC2034  # BOLD and MAGENTA are used by lib/menu.sh
-readonly RESET BOLD RED GREEN YELLOW BLUE CYAN MAGENTA
+# shellcheck disable=SC2034  # BOLD, DIM, MAGENTA are used by lib/menu.sh
+readonly RESET BOLD DIM RED GREEN YELLOW BLUE CYAN MAGENTA
 
 # Diagnostics always go to stderr: callers capture a command's stdout for data.
 log_step()    { printf '%b[*]%b %s\n' "${BLUE}"   "${RESET}" "$*" >&2; }

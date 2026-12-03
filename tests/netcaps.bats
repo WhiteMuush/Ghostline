@@ -2,9 +2,12 @@
 # tests/netcaps.bats - raw-socket probe and the safe_nmap wrapper. The real
 # nmap binary is stubbed; no scan ever runs.
 
-load 'test_helper'
-
-setup() { load_libs; }
+setup() {
+    GHOSTLINE_ROOT="$(cd "$(dirname "${BATS_TEST_FILENAME}")/.." && pwd -P)"
+    export TERM="${TERM:-xterm}"
+    source "${GHOSTLINE_ROOT}/lib/base.sh"
+    source "${GHOSTLINE_ROOT}/lib/cmd/common.sh"
+}
 
 @test "safe_nmap: no --unprivileged when raw sockets are available" {
     has_raw_socket() { return 0; }
