@@ -60,16 +60,18 @@ active_getnpusers() {
     fi
 }
 
+# RID brute force through NetExec, which replaces the unpackageable ridenum.
 active_ridenum() {
-    require_target
-    need ridenum || return 1
+    require_target; require_user; require_password
+    need nxc || return 1
     out_dir
-    log_step "Enumerating RIDs (500..10000)..."
+    log_step "Brute-forcing RIDs with nxc..."
     local -; set -o pipefail
-    if ridenum "${GL_TARGET}" 500 10000 | tee "${GL_OUT}/ridenum.txt"; then
-        log_success "Results in ${GL_OUT}/ridenum.txt"
+    if nxc smb "${GL_TARGET}" -u "${GL_USER}" -p "${GHOSTLINE_PASSWORD}" --rid-brute \
+            | tee "${GL_OUT}/rids.txt"; then
+        log_success "Results in ${GL_OUT}/rids.txt"
     else
-        log_error "ridenum failed"; return 1
+        log_error "nxc failed"; return 1
     fi
 }
 

@@ -44,9 +44,16 @@ EOF
 }
 
 @test "a missing tool returns non-zero and points at box.conf" {
-    run cmd_active ridenum --target dc01 --out scan
+    run cmd_active adidns --target dc01 --domain corp.local --user alice --out scan
     [ "$status" -ne 0 ]
     [[ "$output" == *"box.conf"* ]]
+}
+
+@test "ridenum maps to nxc --rid-brute" {
+    fake nxc
+    run cmd_active ridenum --target dc01 --user alice --out scan
+    [ "$status" -eq 0 ]
+    [[ "$(cat "${REC}")" == *"--rid-brute"* ]]
 }
 
 @test "an unknown active sub-command is usage code 2" {
